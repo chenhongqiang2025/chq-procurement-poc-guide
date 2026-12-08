@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>采购协同智能体 POC · 工程讲解与演示导览</title>
+<style>
+  :root{
+    --ink:#1f2a37; --ink-2:#475569; --muted:#64748b; --line:#e2e8f0;
+    --bg:#f5f7fa; --card:#ffffff; --brand:#2563eb; --brand-dark:#1e40af;
+    --amber:#b45309; --amber-bg:#fef3c7; --green:#15803d; --green-bg:#dcfce7;
+    --red:#b91c1c; --red-bg:#fee2e2; --blue-bg:#eff6ff;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.6;}
+  #gate{position:fixed;inset:0;background:rgba(15,23,42,.92);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
+  #gate .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:32px 30px;width:340px;max-width:90vw;box-shadow:0 20px 60px rgba(15,23,42,.35);}
+  #gate .mark{width:42px;height:42px;background:var(--brand);color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;margin-bottom:16px;}
+  #gate h3{margin:0 0 6px;font-size:18px;}
+  #gate p{margin:0 0 18px;color:var(--muted);font-size:13px;}
+  #gate input{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 13px;font-size:14px;margin-bottom:12px;outline:none;font-family:var(--sans);box-sizing:border-box;}
+  #gate input:focus{border-color:var(--brand);}
+  #gate button{width:100%;height:42px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-size:14px;font-weight:700;cursor:pointer;}
+  #gate .err{color:var(--red);font-size:12px;margin-top:10px;min-height:16px;}
+  #gate .hint{color:var(--muted);font-size:12px;margin-top:12px;text-align:center;}
+  .wrap{display:grid;grid-template-columns:248px minmax(0,1fr);gap:28px;max-width:1280px;margin:0 auto;padding:24px;}
+  /* nav */
+  nav.toc{position:sticky;top:24px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;}
+  nav.toc h2{font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:.04em;}
+  nav.toc ol{list-style:none;margin:0;padding:0;}
+  nav.toc li{margin:2px 0;}
+  nav.toc a{display:block;text-decoration:none;color:var(--ink-2);font-size:13.5px;padding:6px 8px;border-radius:7px;}
+  nav.toc a:hover{background:var(--blue-bg);color:var(--brand-dark);}
+  main{min-width:0;}
+  /* header */
+  header.page{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 26px;margin-bottom:20px;}
+  header.page h1{margin:0 0 8px;font-size:23px;}
+  header.page p.sub{margin:0;color:var(--ink-2);font-size:14.5px;}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+  .badge{font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink-2);}
+  .badge.blue{background:var(--blue-bg);color:var(--brand-dark);border-color:#bfdbfe;}
+  .badge.green{background:var(--green-bg);color:var(--green);border-color:#bbf7d0;}
+  .notice{margin-top:16px;border-left:4px solid var(--amber);background:var(--amber-bg);color:var(--amber);padding:12px 14px;border-radius:0 10px 10px 0;font-size:13.5px;}
+  /* sections */
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:20px;scroll-margin-top:20px;}
+  section.card h2{font-size:18px;margin:0 0 4px;}
+  section.card .sec-desc{color:var(--ink-2);font-size:13.5px;margin:0 0 16px;}
+  h3{font-size:14.5px;margin:18px 0 10px;color:var(--ink);}
+  .src{color:var(--muted);font-size:12px;font-family:var(--mono);margin-top:10px;word-break:break-all;}
+  /* tables */
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px;}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#f1f5f9;color:var(--ink-2);font-weight:600;font-size:12.5px;white-space:nowrap;}
+  tr:nth-child(even) td{background:#f8fafc;}
+  td.mono,th.mono{font-family:var(--mono);font-size:12.5px;}
+  .tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--blue-bg);color:var(--brand-dark);white-space:nowrap;}
+  .tag.gray{background:var(--bg);color:var(--ink-2);}
+  .tag.green{background:var(--green-bg);color:var(--green);}
+  .tag.red{background:var(--red-bg);color:var(--red);}
+  /* flow */
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;}
+  .flow .step{background:var(--blue-bg);border:1px solid #bfdbfe;color:var(--brand-dark);border-radius:9px;padding:8px 12px;font-size:13px;}
+  .flow .arrow{color:var(--muted);}
+  pre.tree{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px;font-family:var(--mono);font-size:12.5px;line-height:1.7;overflow-x:auto;}
+  pre.tree .c{color:#94a3b8;}
+  blockquote.prompt{margin:10px 0;padding:14px 16px;background:#f8fafc;border:1px dashed var(--line);border-radius:10px;font-family:var(--mono);font-size:13px;color:var(--ink);}
+  ul.tight{margin:8px 0;padding-left:20px;}
+  ul.tight li{margin:5px 0;font-size:13.5px;}
+  details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#fff;}
+  details summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:600;}
+  details .body{padding:0 14px 14px;}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0;}
+  .kv .item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#f8fafc;}
+  .kv .item .k{font-size:12px;color:var(--muted);}
+  .kv .item .v{font-size:13.5px;margin-top:3px;}
+  @media (max-width:1080px){
+    .wrap{grid-template-columns:1fr;padding:16px;}
+    nav.toc{position:static;}
+    nav.toc ol{display:flex;flex-wrap:wrap;gap:4px;}
+    nav.toc a{white-space:nowrap;}
+  }
+  @media (max-width:720px){
+    section.card{padding:16px;}
+    header.page{padding:18px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <div class="mark">P</div>
+    <h3>采购协同智能体 POC · 工程导览</h3>
+    <p>受限访问，请输入账号与口令进入。</p>
+    <input id="gUser" placeholder="账号" autocomplete="username" />
+    <input id="gPass" type="password" placeholder="口令" autocomplete="current-password" />
+    <button id="gBtn">进入</button>
+    <div class="err" id="gErr"></div>
+    <div class="hint">默认账号 chenhongqiang ｜ 默认口令 123456</div>
+  </div>
+</div>
+
+<div class="wrap">
+<nav class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#s1">01 · 定位与边界</a></li>
+    <li><a href="#s2">02 · 业务闭环与意图分类</a></li>
+    <li><a href="#s3">03 · 演示话术与预期结果</a></li>
+    <li><a href="#s4">04 · 技术栈与运行形态</a></li>
+    <li><a href="#s5">05 · 工程文件树</a></li>
+    <li><a href="#s6">06 · 子代理与 Skill 清单</a></li>
+    <li><a href="#s7">07 · 门禁与护栏机制</a></li>
+    <li><a href="#s8">08 · 准备的种子数据</a></li>
+    <li><a href="#s9">09 · 模拟真系统的方式</a></li>
+    <li><a href="#s10">10 · 模型网关与系统提示词</a></li>
+    <li><a href="#s11">11 · API 接口清单</a></li>
+    <li><a href="#s12">12 · 测试基线与覆盖</a></li>
+    <li><a href="#s13">13 · 未决项与搁置决定</a></li>
+    <li><a href="#s14">14 · 演示红线与口径</a></li>
+  </ol>
+</nav>
+<main>
+
+<header class="page">
+  <h1>采购协同智能体 · POC/MVP 工作台 — 工程讲解与演示导览</h1>
+  <p class="sub">导览说明：用于讲清这套原型能做什么、怎么演示、代码与数据从哪来。所有物料、供方、价格、单据、账号均为本地脱敏样例。</p>
+  <div class="badges">
+    <span class="badge blue">工程版本 v2.1</span>
+    <span class="badge">规则包 proc-rules-demo-v2.0</span>
+    <span class="badge">种子 catalog / orders v2.0</span>
+    <span class="badge green">默认 local 规则闭环</span>
+    <span class="badge">静态导览 · 口令访问</span>
+    <span class="badge">核验时间 2026-12-08</span>
+  </div>
+  <div class="notice">演示口径：本原型不接真实 SRM/ERP，不读取或回写真实订单、合同与资金流；界面单据号不指向任何外部系统页面；不承诺降本比例、上线周期或 ROI。</div>
+</header>
+
+<!-- 01 -->
+<section class="card" id="s1">
+  <h2>01 · 定位与边界</h2>
+  <p class="sec-desc">在采购长尾最小闭环内，交付一套可演示、可审计、人机协同的智能体原型。</p>
+  <div class="flow">
+    <span class="step">自然语言申报</span><span class="arrow">→</span>
+    <span class="step">协议目录寻源</span><span class="arrow">→</span>
+    <span class="step">品类 / 金额闸门</span><span class="arrow">→</span>
+    <span class="step">HITL 人机审批</span><span class="arrow">→</span>
+    <span class="step">PR / PO / 验收</span><span class="arrow">→</span>
+    <span class="step">三单匹配</span>
+  </div>
+  <p class="sec-desc" style="margin-top:14px;">另具备：只读单据查询、供方与价格回顾、越界收口、闲聊/能力咨询兜底。</p>
+  <div class="kv">
+    <div class="item"><div class="k">它是什么</div><div class="v">采购长尾小闭环的可演示原型，链路跑通、动作可审计、关键节点由人确认。</div></div>
+    <div class="item"><div class="k">它不是什么</div><div class="v">客户真实 SRM/ERP 接入版本；无真实主数据、合同回写、资金流；不挂降本/周期/ROI 数字。</div></div>
+    <div class="item"><div class="k">决策归属</div><div class="v">档位、金额、审批、三单匹配由确定性规则与工具计算；模型不参与业务决策。</div></div>
+    <div class="item"><div class="k">运行位置</div><div class="v">本机 127.0.0.1:8010；SQLite 单文件；可一键重置演示数据。</div></div>
+  </div>
+  <p class="src">来源：README.md（定位/边界/运行）；backend/docs/05_业务口径与演示讲解说明_v1.0.md；backend/application/orchestrator.py</p>
+</section>
+
+<!-- 02 -->
+<section class="card" id="s2">
+  <h2>02 · 业务闭环与意图分类</h2>
+  <p class="sec-desc">自由文本先被分到五类有界意图之一；无业务信号绝不猜成采购需求。</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>意图 code</th><th>含义</th><th>进入分支</th><th>是否写库</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">demand_request</td><td>需求申报</td><td>寻源 → 闸门 → HITL → 闭环</td><td>仅审批通过后写单据</td></tr>
+      <tr><td class="mono">order_query</td><td>历史单据 / 交付查询</td><td>只读检索 PR/PO 与交付状态</td><td>否（只读）</td></tr>
+      <tr><td class="mono">review_query</td><td>供方 / 价格回顾</td><td>只读返回供方画像与价格历史</td><td>否（只读）</td></tr>
+      <tr><td class="mono">chat_help</td><td>能力咨询 / 问候</td><td>返回可办事项与快捷场景</td><td>否</td></tr>
+      <tr><td class="mono">out_of_scope</td><td>采购范围外</td><td>收口引导回采购场景</td><td>否</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>编排阶段（状态机）</h3>
+  <div class="flow">
+    <span class="step">idle 空闲</span><span class="arrow">→</span>
+    <span class="step">awaiting_selection 待选品/补充</span><span class="arrow">→</span>
+    <span class="step">awaiting_hitl 待审批</span><span class="arrow">→</span>
+    <span class="step">closed 闭环</span>
+  </div>
+  <div class="flow">
+    <span class="step">query_done 查询完成</span>
+    <span class="step">advice 建议/替代</span>
+  </div>
+  <p class="src">来源：backend/core/contracts.py（意图与阶段常量）；backend/agents/subagents/intent_parser.py；backend/application/orchestrator.py</p>
+</section>
+
+<!-- 03 -->
+<section class="card" id="s3">
+  <h2>03 · 演示话术与预期结果</h2>
+  <p class="sec-desc">五个可现场跑的场景；金额、档位与阶段断言来自测试用例与规则包。角色账号密码见第 08 节。</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>编号</th><th>场景 / 角色</th><th>输入话术（原样）</th><th>识别意图</th><th>预期结果（可核对断言）</th><th>样例声明</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="mono">SC-A</td>
+        <td>急料申报 · A2 审批闭环<br><span class="tag gray">req01 申报 / mgr01 审批</span></td>
+        <td>三号线包装机坏了，急要 5 卷防静电耐高温胶带，2cm 宽</td>
+        <td><span class="tag">demand_request</span></td>
+        <td>匹配 A 胶带 <span class="mono">MRO-TAPE-A020</span>（¥45 × 5 = <b>¥225.0</b>）→ 档位 <b>A2 主管审批</b>，阶段 <span class="mono">awaiting_hitl</span>；adopt 后进入 <span class="mono">closed</span>，生成 PR/PO/验收，三单匹配 <b>matched = true</b>。</td>
+        <td>胶带规格、单价、225 元、审批阈值均为样例。</td>
+      </tr>
+      <tr>
+        <td class="mono">SC-B</td>
+        <td>历史单据与交付查询<br><span class="tag gray">只读</span></td>
+        <td>帮我查一下近三年胶带类的采购记录和交付情况</td>
+        <td><span class="tag">order_query</span></td>
+        <td>阶段 <span class="mono">query_done</span>；检索到 4 笔样例记录（含 1 笔延迟 1 天异常标记）；不生成任何新单据。</td>
+        <td>记录、金额、日期、延迟均为构造。</td>
+      </tr>
+      <tr>
+        <td class="mono">SC-C</td>
+        <td>高值双审与驳回替代<br><span class="tag gray">A3 双审</span></td>
+        <td>我要 20 卷耐高温胶带，先按最贵的那款报</td>
+        <td><span class="tag">demand_request</span></td>
+        <td>按"最贵"在相关候选内选 B 胶带（¥52 × 20 = <b>¥1040.0</b>）→ 档位 <b>A3 双审</b>；驳回后进入 <span class="mono">advice</span>，给出 2 条替代建议；<b>不生成订单</b>（PR/PO 为空）。</td>
+        <td>单价、金额、双审阈值为样例。</td>
+      </tr>
+      <tr>
+        <td class="mono">SC-D</td>
+        <td>越界收口</td>
+        <td>今天天气怎么样，推荐一部电影</td>
+        <td><span class="tag red">out_of_scope</span></td>
+        <td>阶段回到 <span class="mono">idle</span>；返回采购范围提示，不进入交易分支，不猜成采购需求。</td>
+        <td>越界信号词优先于弱业务词。</td>
+      </tr>
+      <tr>
+        <td class="mono">SC-E</td>
+        <td>能力咨询</td>
+        <td>你好，你能帮我做什么</td>
+        <td><span class="tag">chat_help</span></td>
+        <td>返回三类可办事项（申报寻源、单据查询、供方回顾）与快捷场景入口。</td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="src">来源：backend/application/orchestrator.py（SCENARIOS）；backend/tests/test_api.py、test_gate_hitl.py、test_intent.py；backend/docs/05 第 5 节</p>
+</section>
+
+<!-- 04 -->
+<section class="card" id="s4">
+  <h2>04 · 技术栈与运行形态</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>层</th><th>选型 / 现状</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>后端</td><td class="mono">Python 3.13 + FastAPI + Uvicorn</td><td>REST 接口 + 结构化事件回包；默认监听 127.0.0.1:8010。</td></tr>
+      <tr><td>前端</td><td class="mono">原生 ES Module，无构建链</td><td>由后端托管：<span class="mono">/assets</span> 静态挂载 + 首页 FileResponse；三栏工作台。</td></tr>
+      <tr><td>持久化</td><td class="mono">SQLite 单文件</td><td>路径 <span class="mono">data/procurement_poc.sqlite3</span>；PG 容器与 15 张 <span class="mono">proc_</span> 表 DDL 已预留，方言切换为后续事项。</td></tr>
+      <tr><td>模型网关</td><td class="mono">ModelGateway · local / llm 双模式</td><td>local 默认无网络调用；llm 走 OpenAI 兼容端点；缺凭据/超时/错误自动回退 local 并记降级审计；每次调用落 token 用量表。</td></tr>
+      <tr><td>编排</td><td class="mono">自研轻量状态机 + 子代理注册表 + 工具闸门</td><td>不引入重型图框架；档位/金额/审批/三单匹配为确定性规则。</td></tr>
+      <tr><td>认证</td><td class="mono">本地演示鉴权</td><td>token = 用户名 + 随机 nonce 的 Base64，解析时重校验种子账号；非生产身份体系。</td></tr>
+      <tr><td>审计 / 幂等</td><td class="mono">proc_audit · proc_idempotency</td><td>每条业务动作带 trace_id / run_id；run 接口支持幂等键缓存响应。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="src">来源：README.md（技术栈/目录/运行）；backend/settings.py；backend/app.py；backend/core/model_gateway.py；backend/core/auth.py</p>
+</section>
+
+<!-- 05 -->
+<section class="card" id="s5">
+  <h2>05 · 工程文件树</h2>
+  <p class="sec-desc">按本地真实目录扫描整理；隐藏 <span class="mono">.git</span>、运行时 <span class="mono">data/*.sqlite3</span>、缓存不列入。</p>
+<pre class="tree">procurement-poc/
+├─ backend/
+│  ├─ app.py                          <span class="c"># FastAPI 边界、接口与静态托管</span>
+│  ├─ settings.py                     <span class="c"># 环境变量、路径、规则装载、演示账号</span>
+│  ├─ requirements.txt
+│  ├─ .env / .env.example                  <span class="c"># 凭据不进 git</span>
+│  ├─ agents/
+│  │  ├─ registry.py                  <span class="c"># 主代理与 6 个子代理定义</span>
+│  │  ├─ guardrails.py                <span class="c"># 阶段-工具白名单、只读保护、契约校验</span>
+│  │  └─ subagents/
+│  │     ├─ intent_parser.py          <span class="c"># 意图分类与参数抽取</span>
+│  │     └─ rule_checker.py           <span class="c"># 品类 + 金额判定审批档位</span>
+│  ├─ application/
+│  │  ├─ orchestrator.py              <span class="c"># 状态机编排、意图路由、HITL、闭环</span>
+│  │  ├─ conversation.py               <span class="c"># 会话服务</span>
+│  │  ├─ hitl.py                      <span class="c"># HITL 归属/版本/过期/决议校验</span>
+│  │  ├─ skill_registry.py            <span class="c"># Skill playbook 注册与解析</span>
+│  │  └─ seed.py                      <span class="c"># 种子装载与演示重置</span>
+│  ├─ core/                           <span class="c"># contracts / auth / audit / model_gateway / errors</span>
+│  ├─ tools/
+│  │  ├─ catalog_tool.py             <span class="c"># 目录寻源打分（只读）</span>
+│  │  ├─ order_tool.py               <span class="c"># 历史单据查询（只读）</span>
+│  │  ├─ supplier_tool.py              <span class="c"># 供方与价格回顾（只读）</span>
+│  │  └─ procurement_doc_tool.py      <span class="c"># PR→PO→验收→三单匹配（唯一写工具）</span>
+│  ├─ infrastructure/
+│  │  ├─ db.py                        <span class="c"># 连接与建表</span>
+│  │  └─ repositories/store.py        <span class="c"># 仓储读写</span>
+│  ├─ config/
+│  │  ├─ rules.json                   <span class="c"># 品类、阈值、角色、意图关键词、越界信号</span>
+│  │  ├─ seed_catalog.json             <span class="c"># 物料 + 供方种子</span>
+│  │  └─ seed_orders.json              <span class="c"># 历史单据 + 价格历史</span>
+│  ├─ skills/                         <span class="c"># PROC-S01…S06 playbook（SKILL.md）</span>
+│  ├─ tests/                          <span class="c"># conftest / test_api / test_gate_hitl / test_intent / test_match</span>
+│  ├─ scripts/smoke_e2e.py
+│  └─ docs/                           <span class="c"># 04 隔离手顺 / 05 业务口径 / 06 版本说明 / sql DDL / screenshots</span>
+├─ web/
+│  ├─ index.html                      <span class="c"># 登录门 + 三栏工作台</span>
+│  └─ assets/
+│     ├─ css/app.css
+│     └─ js/  api.js · state.js · render.js · app.js
+├─ docs/                              <span class="c"># 01 白皮书 / 02 评审 / 03 指纹台账 / 07 未完成清单</span>
+├─ openspec/changes/add-procurement-poc/   <span class="c"># proposal · design · spec · tasks</span>
+├─ .vscode/tasks.json
+├─ 启动工作台.bat / 停止工作台.bat
+└─ data/                              <span class="c"># 运行时 SQLite，不进 git</span></pre>
+  <p class="src">来源：本地目录扫描（2026-12-08）；README.md 目录说明；backend/docs/sql/procurement_poc_ddl.sql</p>
+</section>
+
+<!-- 06 -->
+<section class="card" id="s6">
+  <h2>06 · 子代理与 Skill 清单</h2>
+  <p class="sec-desc">1 个主代理 + 6 个子代理；每个子代理绑定一个工具与一份 Skill playbook。</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>代理 code</th><th>名称</th><th>工具</th><th>Skill</th><th>职责要点</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">PROC-MAIN</td><td>采购协同主代理 v2.0.0</td><td class="mono">—</td><td class="mono">—</td><td>理解意图、路由子代理、管控 HITL 阶段与审计轨迹。</td></tr>
+      <tr><td class="mono">PROC-SA-01</td><td>需求意图解析</td><td class="mono">intent_parser</td><td class="mono">PROC-S01</td><td>分类意图，抽取品类/属性/数量/单位/时间，识别缺失字段与越界。</td></tr>
+      <tr><td class="mono">PROC-SA-02</td><td>协议目录寻源</td><td class="mono">catalog_search</td><td class="mono">PROC-S02</td><td>按属性贴合与关键词打分排序，给出候选与匹配理由。</td></tr>
+      <tr><td class="mono">PROC-SA-03</td><td>规则闸门</td><td class="mono">rule_checker</td><td class="mono">PROC-S03</td><td>按品类与金额判定审批档位与节点；不代替人审批。</td></tr>
+      <tr><td class="mono">PROC-SA-04</td><td>单据查询</td><td class="mono">order_query</td><td class="mono">PROC-S04</td><td>只读检索历史 PR/PO 与交付状态，标注异常单。</td></tr>
+      <tr><td class="mono">PROC-SA-05</td><td>供方回顾</td><td class="mono">supplier_review</td><td class="mono">PROC-S05</td><td>只读返回供方画像与价格历史趋势。</td></tr>
+      <tr><td class="mono">PROC-SA-06</td><td>单据闭环</td><td class="mono">procurement_doc</td><td class="mono">PROC-S06</td><td>审批通过后生成 PR/PO/验收并三单匹配；驳回不建单。</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>六份 Skill playbook 约束（可在工作台 Skill 面板展开阅读）</h3>
+  <details>
+    <summary>PROC-S01 · intent-boundary（阶段 intent · 工具 intent_parser）</summary>
+    <div class="body">
+      <ul class="tight">
+        <li>请求恰好归入五类意图之一；品类、属性、数量、单位、时间来自服务端上下文与抽取参数，自由文本不授予范围或权限。</li>
+        <li>无业务信号时走 out_of_scope：说明领域边界、列出三类可办事项、保留人工兜底入口，不猜成采购需求。</li>
+        <li>需求参数缺失时返回澄清问题；不在信息不全时对目录打分。</li>
+        <li>本阶段不打分、不审批、不建单、不声称业务动作已发生。</li>
+      </ul>
+    </div>
+  </details>
+  <details>
+    <summary>PROC-S02 · catalog-sourcing（阶段 sourcing · 工具 catalog_search）</summary>
+    <div class="body">
+      <ul class="tight">
+        <li>仅在种子协议目录内寻源，绝不编造物料、价格或供方。</li>
+        <li>打分结合关键词重合、属性贴合（防静电、耐温、品类）与库存。</li>
+        <li>返回排序候选，附贴合理由与缺失属性的明确缺口；缺关键属性的低价品保留可见但标记不符，不得当作合规匹配。</li>
+        <li>候选卡暴露 SKU、名称、单位、单价、数量、金额、供方、协议类型、属性与规格。</li>
+      </ul>
+    </div>
+  </details>
+  <details>
+    <summary>PROC-S03 · rule-gate（阶段 gate · 工具 rule_checker）</summary>
+    <div class="body">
+      <ul class="tight">
+        <li>阈值、品类、角色、审批节点只来自版本化规则 JSON，不在代码里硬编码档位。</li>
+        <li>总价 = 单价 × 数量；匹配档位区间，报告所需审批人与节点。</li>
+        <li>A1 直采无需 HITL；A2 转部门主管；A3 转采购 + 财务双审；系统绝不自动批准 A2/A3。</li>
+        <li>每个候选记录规则版本以便追溯。</li>
+      </ul>
+    </div>
+  </details>
+  <details>
+    <summary>PROC-S04 · order-query（阶段 query · 工具 order_query）</summary>
+    <div class="body">
+      <ul class="tight">
+        <li>按关键词、供方代号或年份检索，容忍模糊措辞，但不臆造未陈述的订单。</li>
+        <li>返回 PR/PO 号、物料、数量、金额、下单日期、状态与交付说明。</li>
+        <li>延迟或异常记录显式标注；汇总区分准时单数与异常单数。</li>
+        <li>该分支不写 PR/PO/验收，不改动任何记录。</li>
+      </ul>
+    </div>
+  </details>
+  <details>
+    <summary>PROC-S05 · supplier-review（阶段 review · 工具 supplier_review）</summary>
+    <div class="body">
+      <ul class="tight">
+        <li>从供方种子返回准时率、合作年限、协议类型与聚焦品类；附可得的年度均价历史。</li>
+        <li>只陈述事实，不推荐单一来源、不做授标或合规结论。</li>
+        <li>只读，不触发寻源或单据创建。</li>
+      </ul>
+    </div>
+  </details>
+  <details>
+    <summary>PROC-S06 · document-closure（阶段 closure · 工具 procurement_doc）</summary>
+    <div class="body">
+      <ul class="tight">
+        <li>仅在人工 adopt 候选后运行；驳回或修订不写 PR/PO/验收。</li>
+        <li>先建 PR，再向所选供方下 PO，再建验收记录。</li>
+        <li>三单匹配比对 PR/PO/验收的数量与金额（在容差内），逐条列出不符字段。</li>
+        <li>付款登记仅为演示占位，无真实资金流或 ERP 回写；每张单据与匹配结果带 trace/run id 入审计。</li>
+      </ul>
+    </div>
+  </details>
+  <p class="src">来源：backend/agents/registry.py；backend/skills/proc-s01…s06/SKILL.md；backend/application/skill_registry.py</p>
+</section>
+
+<!-- 07 -->
+<section class="card" id="s7">
+  <h2>07 · 门禁与护栏机制</h2>
+  <p class="sec-desc">阶段决定能调用哪些工具；只读工具与写工具分离；候选契约与 HITL 决策在服务端强校验。</p>
+
+  <h3>阶段 — 工具白名单</h3>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>阶段</th><th>允许调用的工具</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">idle</td><td class="mono">intent_parser</td></tr>
+      <tr><td class="mono">awaiting_selection</td><td class="mono">catalog_search · rule_checker · intent_parser</td></tr>
+      <tr><td class="mono">awaiting_hitl</td><td class="mono">intent_parser</td></tr>
+      <tr><td class="mono">closed</td><td class="mono">procurement_doc · audit</td></tr>
+      <tr><td class="mono">query_done</td><td class="mono">order_query · supplier_review · intent_parser</td></tr>
+      <tr><td class="mono">advice</td><td class="mono">catalog_search · intent_parser</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="kv">
+    <div class="item"><div class="k">只读工具</div><div class="v"><span class="mono">order_query · supplier_review</span>，不写业务库。</div></div>
+    <div class="item"><div class="k">写工具</div><div class="v"><span class="mono">procurement_doc</span>，只能在审批通过后的 closed 阶段调用。</div></div>
+    <div class="item"><div class="k">候选契约必填</div><div class="v">sku、name、unit、price、qty、amount、supplier_ref；金额不得为负。</div></div>
+    <div class="item"><div class="k">越权调用拦截</div><div class="v">阶段不允许的工具抛 RuleViolation；写工具在非 closed 阶段抛 ReadonlyToolDenied。</div></div>
+  </div>
+
+  <h3>HITL 服务端校验（审批候选生命周期）</h3>
+  <ul class="tight">
+    <li><b>归属人</b>：仅候选归属人可决议，他人决议抛 HitlOwnerDenied。</li>
+    <li><b>动作合法</b>：决议须在允许集合 <span class="mono">adopt / reject / edit</span> 内，否则 InvalidDecision。</li>
+    <li><b>未过期</b>：审批超时 60 分钟（rules.json <span class="mono">approval_timeout_minutes</span>），过期抛 StaleCandidate。</li>
+    <li><b>状态待处理</b>：非 pending 的候选不可再次决议；每条决议入审计。</li>
+    <li><b>驳回不建单</b>：reject 仅出替代建议；edit 回到重新选品；只有 adopt 才进入单据闭环。</li>
+  </ul>
+  <p class="src">来源：backend/agents/guardrails.py；backend/application/hitl.py；backend/core/contracts.py；backend/config/rules.json</p>
+</section>
+
+<!-- 08 -->
+<section class="card" id="s8">
+  <h2>08 · 准备的种子数据</h2>
+  <p class="sec-desc">全部为脱敏演示样例，不对应客户真实主数据；可通过 <span class="mono">/api/demo/reset</span> 重置。</p>
+
+  <h3>物料目录（5 个 SKU）</h3>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>SKU</th><th>名称</th><th>品类</th><th>单位</th><th>单价</th><th>库存</th><th>供方</th><th>协议</th><th>属性</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">MRO-TAPE-A020</td><td>防静电耐高温胶带 20mm</td><td>MRO</td><td>卷</td><td>45.0</td><td>120</td><td class="mono">SUP-A</td><td>框架协议</td><td>防静电 · 耐高温300℃ · 20mm宽</td></tr>
+      <tr><td class="mono">MRO-TAPE-B020</td><td>防静电胶带 20mm</td><td>MRO</td><td>卷</td><td>52.0</td><td>60</td><td class="mono">SUP-B</td><td>电商协议</td><td>防静电 · 20mm宽</td></tr>
+      <tr><td class="mono">MRO-TAPE-C020</td><td>普通 PVC 胶带 20mm</td><td>MRO</td><td>卷</td><td>18.0</td><td>300</td><td class="mono">SUP-C</td><td>现货</td><td>20mm宽</td></tr>
+      <tr><td class="mono">OFFICE-PC-D01</td><td>台式电脑（办公）</td><td>OFFICE</td><td>台</td><td>4200.0</td><td>15</td><td class="mono">SUP-D</td><td>框架协议</td><td>办公 · 电脑 · 台式</td></tr>
+      <tr><td class="mono">SPARES-BEAR-6204</td><td>深沟球轴承 6204</td><td>SPARES</td><td>件</td><td>86.0</td><td>40</td><td class="mono">SUP-E</td><td>备件目录</td><td>轴承 · 备件 · 6204</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>供方（5 个代号）</h3>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>代号</th><th>名称（样例）</th><th>聚焦品类</th><th>准时率</th><th>合作年限</th><th>协议类型</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">SUP-A</td><td>供方 A（协议目录）</td><td>MRO 耗材</td><td>0.96</td><td>4</td><td>框架协议</td></tr>
+      <tr><td class="mono">SUP-B</td><td>供方 B（电商协议）</td><td>MRO 耗材</td><td>0.91</td><td>2</td><td>电商协议</td></tr>
+      <tr><td class="mono">SUP-C</td><td>供方 C（现货）</td><td>通用耗材</td><td>0.88</td><td>1</td><td>现货</td></tr>
+      <tr><td class="mono">SUP-D</td><td>供方 D（办公框架）</td><td>办公物资</td><td>0.93</td><td>3</td><td>框架协议</td></tr>
+      <tr><td class="mono">SUP-E</td><td>供方 E（备件目录）</td><td>设备备件</td><td>0.89</td><td>2</td><td>备件目录</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>历史单据（4 笔样例）</h3>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>PR / PO</th><th>供方</th><th>物料</th><th>数量</th><th>金额</th><th>下单日期</th><th>状态</th><th>交付说明</th><th>异常</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">PR/PO-2025-0311</td><td class="mono">SUP-A</td><td>防静电耐高温胶带 20mm</td><td>6 卷</td><td>270.0</td><td>2025-03-11</td><td>已验收</td><td>准时到货</td><td>—</td></tr>
+      <tr><td class="mono">PR/PO-2025-0742</td><td class="mono">SUP-A</td><td>防静电耐高温胶带 20mm</td><td>4 卷</td><td>180.0</td><td>2025-07-20</td><td>已验收</td><td>准时到货</td><td>—</td></tr>
+      <tr><td class="mono">PR/PO-2026-0107</td><td class="mono">SUP-B</td><td>防静电胶带 20mm</td><td>5 卷</td><td>260.0</td><td>2026-01-08</td><td>已验收</td><td>到货延迟 1 天</td><td><span class="tag red">异常</span></td></tr>
+      <tr><td class="mono">PR/PO-2026-0218</td><td class="mono">SUP-E</td><td>深沟球轴承 6204</td><td>10 件</td><td>860.0</td><td>2026-02-25</td><td>已验收</td><td>准时到货</td><td>—</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>规则档位与账号</h3>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>档位</th><th>金额区间</th><th>审批节点</th><th>是否需要 HITL</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">A1</td><td>0 – 200.00</td><td>部门内直采</td><td><span class="tag green">否</span></td></tr>
+      <tr><td class="mono">A2</td><td>200.01 – 500.00</td><td>部门主管审批</td><td><span class="tag">是</span></td></tr>
+      <tr><td class="mono">A3</td><td>500.01 以上</td><td>采购 + 财务双审</td><td><span class="tag">是</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="table-scroll" style="margin-top:12px;">
+  <table>
+    <thead><tr><th>账号</th><th>角色</th><th>权限</th><th>密码</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">req01</td><td>需求方</td><td>申报需求、查看本人会话</td><td class="mono">123</td></tr>
+      <tr><td class="mono">mgr01</td><td>部门主管</td><td>A2 审批</td><td class="mono">123</td></tr>
+      <tr><td class="mono">fin01</td><td>采购财务双审</td><td>A3 双审</td><td class="mono">123</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="src">来源：backend/config/seed_catalog.json；seed_orders.json；rules.json；backend/settings.py（DEMO_ACCOUNTS）</p>
+</section>
+
+<!-- 09 -->
+<section class="card" id="s9">
+  <h2>09 · 模拟真系统的方式</h2>
+  <p class="sec-desc">原型在本机用一套确定性机制模拟采购系统的外观与流程，但不接外部真实系统。</p>
+  <ul class="tight">
+    <li><b>种子装载</b>：启动时把物料、供方、历史单据、价格历史写入本地库；<span class="mono">/api/demo/reset</span> 重写业务行、保留表结构。</li>
+    <li><b>演示单据号</b>：应用层本地生成 <span class="mono">PR-DEMO-xxxxxxxx</span> / <span class="mono">PO-DEMO-xxxxxxxx</span> / <span class="mono">RC-DEMO-xxxxxxxx</span>，不指向任何外部页面。</li>
+    <li><b>三单匹配</b>：按样例数量、金额与容差 <span class="mono">0.01</span> 做规则比对，逐条列出不符字段；不是对真实发票/收货单的核对。</li>
+    <li><b>演示鉴权</b>：本地账号 + 随机 nonce 令牌，解析时重校验种子账号；不存储或传输真实凭据。</li>
+    <li><b>落库对象</b>：会话、消息、HITL 候选、审计、幂等记录、token 用量均写入本地 SQLite；规则版本 <span class="mono">proc-rules-demo-v2.0</span> 随候选记录。</li>
+  </ul>
+  <div class="notice" style="border-left-color:var(--red);background:var(--red-bg);color:var(--red);">未接真实 SRM/ERP：不读真实订单，不回写采购/财务系统；无真实资金流；主数据、供方、价格、历史单据均为样例。真实打通须对接客户 SRM/ERP 接口与主数据，属后续落地项。</div>
+  <p class="src">来源：backend/application/seed.py；backend/tools/procurement_doc_tool.py；backend/core/auth.py；backend/docs/05 第 4 节</p>
+</section>
+
+<!-- 10 -->
+<section class="card" id="s10">
+  <h2>10 · 模型网关与系统提示词</h2>
+  <p class="sec-desc">模型只做辅助理解与措辞整理，不计算金额、不定档位、不审批、不判定三单匹配。</p>
+  <h3>系统提示词（llm 模式 messages[0]，原文）</h3>
+  <blockquote class="prompt">你是采购工作台的辅助理解助手，只整理与复述，不做审批决策、不算金额、不定审批层级。</blockquote>
+  <p class="sec-desc">随后追加用户 prompt 与上下文字典；模型返回的仅为措辞文本，业务结论仍由规则工具产出。</p>
+  <div class="kv">
+    <div class="item"><div class="k">默认模式</div><div class="v"><span class="mono">local</span>：不产生网络调用，<span class="mono">complete()</span> 返回 None，理解/抽取/决策全部走确定性规则。</div></div>
+    <div class="item"><div class="k">llm 模式参数</div><div class="v">OpenAI 兼容端点；默认模型 <span class="mono">deepseek-chat</span>；temperature 0.0；max_tokens 512；超时 8000ms。</div></div>
+    <div class="item"><div class="k">回退策略</div><div class="v">缺凭据 / 传输错误 / 解析异常 → 回退 local，写 <span class="mono">model_gateway.fallback_local</span> 审计；监控不阻断流程。</div></div>
+    <div class="item"><div class="k">密钥边界</div><div class="v">凭据仅从环境变量 / .env 读取；key 不进源码、种子、审计明细或 git。</div></div>
+  </div>
+  <p class="src">来源：backend/core/model_gateway.py（system 文案在 complete() 内）；backend/settings.py；README.md 模型网关段</p>
+</section>
+
+<!-- 11 -->
+<section class="card" id="s11">
+  <h2>11 · API 接口清单</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>方法</th><th>路径</th><th>鉴权</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">GET</td><td class="mono">/api/health</td><td>否</td><td>健康检查：状态、主代理、模式、规则版本。</td></tr>
+      <tr><td class="mono">POST</td><td class="mono">/api/auth/login</td><td>否</td><td>账号密码登录，返回令牌与主体。</td></tr>
+      <tr><td class="mono">GET</td><td class="mono">/api/scenarios</td><td>否</td><td>返回快捷场景 SC-A/B/C 话术。</td></tr>
+      <tr><td class="mono">GET</td><td class="mono">/api/agents</td><td>否</td><td>主/子代理定义列表。</td></tr>
+      <tr><td class="mono">GET</td><td class="mono">/api/sessions</td><td>是</td><td>列出本人会话。</td></tr>
+      <tr><td class="mono">POST</td><td class="mono">/api/sessions</td><td>是</td><td>新建会话。</td></tr>
+      <tr><td class="mono">GET</td><td class="mono">/api/sessions/{thread_id}</td><td>是</td><td>读取会话与消息（校验归属）。</td></tr>
+      <tr><td class="mono">POST</td><td class="mono">/api/sessions/{thread_id}/run</td><td>是</td><td>提交一条消息，跑编排；支持幂等键。</td></tr>
+      <tr><td class="mono">POST</td><td class="mono">/api/sessions/{thread_id}/hitl/{action_id}/resume</td><td>是</td><td>HITL 决议 adopt / reject / edit；支持幂等键。</td></tr>
+      <tr><td class="mono">GET</td><td class="mono">/api/skills</td><td>否</td><td>Skill 列表（名称/版本/描述/阶段）。</td></tr>
+      <tr><td class="mono">GET</td><td class="mono">/api/skills/{code}</td><td>否</td><td>Skill 正文详情。</td></tr>
+      <tr><td class="mono">GET</td><td class="mono">/api/monitor</td><td>是</td><td>模型模式、模型名、凭据是否配置、用量汇总与最近记录。</td></tr>
+      <tr><td class="mono">POST</td><td class="mono">/api/monitor/probe</td><td>是</td><td>最小一次模型连通探针，不改业务单据。</td></tr>
+      <tr><td class="mono">POST</td><td class="mono">/api/demo/reset</td><td>是</td><td>重置演示数据并重建账号。</td></tr>
+      <tr><td class="mono">GET</td><td class="mono">/</td><td>否</td><td>工作台首页；<span class="mono">/assets</span> 托管静态资源。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="src">来源：backend/app.py（路由定义）；web/assets/js/api.js</p>
+</section>
+
+<!-- 12 -->
+<section class="card" id="s12">
+  <h2>12 · 测试基线与覆盖</h2>
+  <div class="badges">
+    <span class="badge green">pytest 23 passed</span>
+    <span class="badge green">前端 JS node --check 4/4</span>
+    <span class="badge green">HTTP 冒烟 11/11</span>
+    <span class="badge green">脱敏扫描 0 命中</span>
+  </div>
+  <h3>覆盖项（来自测试用例）</h3>
+  <ul class="tight">
+    <li>意图路由与抽取：需求数量/单位/属性/品类、单据查询、供方回顾、越界、能力咨询、缺字段标记、越界信号优先于查询词。</li>
+    <li>档位：A1 直采无 HITL 闭环；A2 进主管审批；A3 双审；不相关目录品不得被选中。</li>
+    <li>HITL：归属人校验、候选版本与过期、非归属人不可决议、驳回不建单、只读分支不写单。</li>
+    <li>三单匹配：一致通过；数量不符标记；金额不符标记。</li>
+    <li>审计：闭环事件落 <span class="mono">document.closed</span>；登录错误凭据返回 401。</li>
+  </ul>
+  <p class="src">来源：backend/tests/test_api.py · test_gate_hitl.py · test_intent.py · test_match.py；docs/07 第 1 节基线</p>
+</section>
+
+<!-- 13 -->
+<section class="card" id="s13">
+  <h2>13 · 未决项与搁置决定</h2>
+  <h3>已拍板搁置（2026-12-08）</h3>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>事项</th><th>决定</th><th>现状</th></tr></thead>
+    <tbody>
+      <tr><td>真实模型 / LLM key</td><td><span class="tag gray">搁置</span></td><td>维持 local 确定性规则闭环；模型网关保留预留接口，不挂编排调用点。</td></tr>
+      <tr><td>Rancher + PostgreSQL 容器</td><td><span class="tag gray">暂不切换</span></td><td>继续 SQLite 单文件；仓储接口保留 PG 方言，后续需要再切。</td></tr>
+      <tr><td>web-public 公开版</td><td><span class="tag gray">待选路线</span></td><td>当前不派生、不发布。路线 A 静态演示快照（可上 Pages，只看不跑）；路线 B 全栈部署（后端+库另置托管环境）。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>保留问题（列入后续迭代，不阻塞本 POC）</h3>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>编号</th><th>类别</th><th>现状要点</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">K-01</td><td>治理闸门</td><td>写工具在直采/adopt 路径未再过 guardrails 阶段断言；写入口仅编排内部可达。</td></tr>
+      <tr><td class="mono">K-02</td><td>库存约束</td><td>库存为 0 仅在候选理由标"库存不足"，未排除出候选/成单。</td></tr>
+      <tr><td class="mono">K-03</td><td>检查点</td><td>检查点表与仓储就绪，编排未每轮落盘；本期靠会话 + 消息回放恢复。</td></tr>
+      <tr><td class="mono">K-04</td><td>事件流式</td><td>结构化事件随 run 一次性返回，未接 SSE 流式。</td></tr>
+      <tr><td class="mono">K-05</td><td>模型网关</td><td>complete() 为预留接口，编排链路未挂调用点。</td></tr>
+      <tr><td class="mono">K-06</td><td>前端细节</td><td>嵌套 stage 未解析；窄屏右栏抽屉开关缺；供方回顾快捷 chips 缺。</td></tr>
+      <tr><td class="mono">K-07</td><td>浏览器实点</td><td>后端/逻辑测试已绿；图形界面卡片渲染、HITL 回调、日志滚动、回放、窄屏断点未在自动化通道完成。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="src">来源：docs/07_未完成项与待拍板清单_v1.0.md 第 1、3 节；openspec/changes/add-procurement-poc/tasks.md</p>
+</section>
+
+<!-- 14 -->
+<section class="card" id="s14">
+  <h2>14 · 演示红线与口径</h2>
+  <ul class="tight">
+    <li>客户企业名、下属品牌、人名、汇报层级一律不出现。</li>
+    <li>高层态度、是否认同、情绪反应不写、不推测。</li>
+    <li>任何报价、降本比例、ROI、上线周期、人效数字不挂到客户名下。</li>
+    <li>其他参照案例的客户名与规模数字须脱敏。</li>
+    <li>不把演示样例的价格、供方、准时率、历史单据说成客户真实数据。</li>
+    <li>未接触的客户高层及其治理议题，不写、不引用、不推测。</li>
+  </ul>
+  <blockquote class="prompt" style="margin-top:14px;">兜底话术：现在看到的单据和数字是为了把流程跑通的样例；真实接入时，单据、价格、供方都会来自客户主数据和交易系统。</blockquote>
+  <p class="src">来源：backend/docs/05_业务口径与演示讲解说明_v1.0.md 第 6、7 节</p>
+</section>
+
+</main>
+</div>
+<script>
+(function(){
+  var GATE={enabled:true,user:"chenhongqiang",pass:"123456",key:"chq_proc_poc_gate_v1"};
+  var gate=document.getElementById('gate');
+  function pass(){ gate.style.display='none'; }
+  if(GATE.enabled && localStorage.getItem(GATE.key)==='ok'){ pass(); }
+  var u=document.getElementById('gUser'),p=document.getElementById('gPass'),
+      b=document.getElementById('gBtn'),e=document.getElementById('gErr');
+  function auth(){
+    if(u.value.trim()===GATE.user && p.value===GATE.pass){
+      if(GATE.enabled) localStorage.setItem(GATE.key,'ok');
+      pass();
+    } else { e.textContent='账号或口令不正确'; }
+  }
+  b.addEventListener('click',auth);
+  p.addEventListener('keydown',function(ev){ if(ev.key==='Enter') auth(); });
+})();
+</script>
+</body>
+</html>
