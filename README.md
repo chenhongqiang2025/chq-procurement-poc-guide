@@ -18,8 +18,8 @@ python -m http.server 8080
 
 页面带前端口令门（`localStorage` 记一次通过），默认：
 
-- 账号：`chenhongqiang`
-- 口令：`123456`
+- 账号：`chq`
+- 口令：`CHQ123456`
 
 ## 目录
 
